@@ -1,0 +1,90 @@
+{
+  "pages": [
+    "page/gemba/index",
+    "page/gemba/pages/initiate/index",
+    "page/gemba/pages/onsite/index",
+    "page/gemba/pages/tracking/index",
+    "page/gemba/pages/end/index",
+    "page/gemba/pages/my-tasks/index",
+    "page/gemba/pages/list/index",
+    "page/gemba/pages/detail/index",
+    "page/sample/index",
+    "page/sample/pages/create/index",
+    "page/sample/pages/send/index",
+    "page/sample/pages/receive/index",
+    "page/sample/pages/list/index",
+    "page/sample/pages/detail/index",
+    "page/demo/pdf-export/index",
+    "page/API/index/index",
+    "page/API/share/share",
+    "page/API/action-sheet/action-sheet",
+    "page/API/alert/alert",
+    "page/API/animation/animation",
+    "page/API/canvas/canvas",
+    "page/API/confirm/confirm",
+    "page/API/contact/contact",
+    "page/API/date-picker/date-picker",
+    "page/API/option-menu/option-menu",
+    "page/API/download-file/download-file",
+    "page/API/get-auth-code/get-auth-code",
+    "page/API/get-location/get-location",
+    "page/API/get-network-type/get-network-type",
+    "page/API/get-system-info/get-system-info",
+    "page/API/get-image-info/get-image-info",
+    "page/API/image/image",
+    "page/API/keyboard/keyboard",
+    "page/API/loading/loading",
+    "page/API/make-phone-call/make-phone-call",
+    "page/API/phone/phone",
+    "page/API/navigator/navigator",
+    "page/API/open-location/open-location",
+    "page/API/pull-down-refresh/pull-down-refresh",
+    "page/API/request/request",
+    "page/API/request-payment/request-payment",
+    "page/API/scan-code/scan-code",
+    "page/API/set-navigation-bar/set-navigation-bar",
+    "page/API/storage/storage",
+    "page/API/toast/toast",
+    "page/API/upload-file/upload-file",
+    "page/API/vibrate/vibrate",
+    "page/API/clipboard/clipboard",
+    "page/API/bluetooth/bluetooth",
+    "page/API/page-scroll-to/page-scroll-to",
+    "page/API/websocket/websocket",
+    "page/API/create-selector-query/create-selector-query",
+    "page/API/sdk-version/sdk-version",
+    "page/API/compress-image/compress-image"
+  ],
+  "window": {
+    "defaultTitle": "iOffice",
+    "backgroundColor": "#F5F5F9",
+    "pullRefresh": false,
+    "allowsBounceVertical": "YES"
+  },
+  "tabBar": {
+    "textColor": "#404040",
+    "selectedColor": "#108ee9",
+    "backgroundColor": "#F5F5F9",
+    "items": [
+      {
+        "pagePath": "page/gemba/index",
+        "icon": "image/icon_biz.png",
+        "activeIcon": "image/icon_biz_HL.png",
+        "name": "Gemba"
+      },
+      {
+        "pagePath": "page/sample/index",
+        "icon": "image/icon_API.png",
+        "activeIcon": "image/icon_API_HL.png",
+        "name": "送样"
+      },
+      {
+        "pagePath": "page/API/index/index",
+        "icon": "image/icon_API.png",
+        "activeIcon": "image/icon_API_HL.png",
+        "name": "API"
+      }
+    ]
+  },
+  "debug": true
+}

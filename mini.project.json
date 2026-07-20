@@ -1,0 +1,16 @@
+{
+  "format": 2,
+  "compileOptions": {},
+  "uploadExclude": [
+    ".gitignore",
+    "ding.config.json",
+    "backend/**",
+    "scripts/**",
+    "系统设计.md",
+    "ext.json",
+    "**/.DS_Store",
+    "util/gemba/mock.js",
+    "前端开发方案.md",
+    "image"
+  ]
+}

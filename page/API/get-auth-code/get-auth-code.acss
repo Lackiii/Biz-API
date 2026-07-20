@@ -1,0 +1,39 @@
+.page-section {
+  padding: 40rpx 32rpx;
+}
+
+.tip {
+  font-size: 30rpx;
+  color: #333;
+  margin-bottom: 12rpx;
+  font-weight: 600;
+}
+
+.tip-sub {
+  font-size: 24rpx;
+  color: #888;
+  margin-bottom: 32rpx;
+}
+
+.status-box {
+  background: #f6ffed;
+  border: 1rpx solid #b7eb8f;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 32rpx;
+}
+
+.status-line {
+  display: block;
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.8;
+  word-break: break-all;
+}
+
+.status-mock {
+  display: block;
+  font-size: 24rpx;
+  color: #fa8c16;
+  margin-top: 12rpx;
+}

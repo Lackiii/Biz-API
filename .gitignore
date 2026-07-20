@@ -1,0 +1,16 @@
+# 本地密钥
+backend/.env
+ding.config.local.json
+
+# 系统
+**/.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 文档临时提取
+docx_*.txt
+*_extract.txt

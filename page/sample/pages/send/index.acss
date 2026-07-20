@@ -1,0 +1,33 @@
+@import '../shared.acss';
+
+.match-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.match-btn {
+  flex: 1;
+  text-align: center;
+  padding: 28rpx 20rpx;
+  min-height: 96rpx;
+  border: 1rpx solid #e8e8e8;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.match-btn.active {
+  background: #f6ffed;
+  border-color: #52c41a;
+  color: #52c41a;
+}
+
+.match-btn.warn {
+  background: #fff2f0;
+  border-color: #ff4d4f;
+  color: #ff4d4f;
+}

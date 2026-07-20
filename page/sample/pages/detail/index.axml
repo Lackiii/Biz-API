@@ -1,0 +1,80 @@
+<scroll-view a:if="{{order}}" scroll-y class="detail-scroll">
+  <view class="form-page">
+    <view class="detail-card">
+      <view class="detail-head">
+        <text class="detail-no">{{order.order_no}}</text>
+        <text class="status-tag status-{{order.status}}">{{order.statusLabel}}</text>
+      </view>
+    </view>
+
+    <view class="detail-group">
+      <view class="group-title">基本信息</view>
+      <view class="detail-row"><text class="label">供应方</text><text class="value">{{order.supplier}}</text></view>
+      <view class="detail-row"><text class="label">运输日期</text><text class="value">{{order.transport_date}}</text></view>
+      <view class="detail-row"><text class="label">运输条件</text><text class="value">{{order.transportLabel}}</text></view>
+    </view>
+
+    <view class="detail-group">
+      <view class="group-title">联系方式</view>
+      <view class="detail-row"><text class="label">姓名</text><text class="value">{{order.contact_name}}</text></view>
+      <view class="detail-row"><text class="label">部门</text><text class="value">{{order.contact_dept}}</text></view>
+      <view class="detail-row"><text class="label">邮箱</text><text class="value">{{order.contact_email}}</text></view>
+    </view>
+
+    <view class="detail-group">
+      <view class="group-title">样品信息</view>
+      <view class="detail-row"><text class="label">样品批号</text><text class="value">{{order.batch_no}}</text></view>
+      <view class="detail-row"><text class="label">样品名称</text><text class="value">{{order.sample_name}}</text></view>
+      <view a:if="{{order.concentration}}" class="detail-row"><text class="label">样品浓度</text><text class="value">{{order.concentration}}</text></view>
+      <view a:if="{{order.specification}}" class="detail-row"><text class="label">样品规格</text><text class="value">{{order.specification}}</text></view>
+      <view a:if="{{order.storage_condition}}" class="detail-row"><text class="label">储存条件</text><text class="value">{{order.storage_condition}}</text></view>
+      <view a:if="{{order.quantity}}" class="detail-row"><text class="label">样品支数</text><text class="value">{{order.quantity}}</text></view>
+      <view a:if="{{order.remark}}" class="detail-row"><text class="label">备注</text><text class="value">{{order.remark}}</text></view>
+      <view class="detail-row"><text class="label">接收部门</text><text class="value">{{order.receive_dept_name}}</text></view>
+    </view>
+
+    <view class="detail-group">
+      <view class="group-title">送样人签名</view>
+      <view a:if="{{order.sender_signature}}" class="detail-row"><text class="label">签名</text><text class="value">{{order.sender_signature}}</text></view>
+      <view a:if="{{order.sender_sign_date}}" class="detail-row"><text class="label">日期</text><text class="value">{{order.sender_sign_date}}</text></view>
+      <view a:if="{{order.sender_sign_time}}" class="detail-row"><text class="label">时间</text><text class="value">{{order.sender_sign_time}}</text></view>
+      <view a:if="{{!order.sender_signature}}" class="empty-inline">待发起送样时填写</view>
+    </view>
+
+    <view class="detail-group">
+      <view class="group-title">接收人</view>
+      <view a:if="{{order.receiver_name}}" class="detail-row"><text class="label">接收人</text><text class="value">{{order.receiver_name}}</text></view>
+      <view a:if="{{order.receiver_date}}" class="detail-row"><text class="label">日期</text><text class="value">{{order.receiver_date}}</text></view>
+      <view a:if="{{order.receive_comment}}" class="detail-row"><text class="label">签收备注</text><text class="value">{{order.receive_comment}}</text></view>
+      <view a:if="{{!order.receiver_name}}" class="empty-inline">待签收</view>
+    </view>
+
+    <view a:if="{{order.status === 0}}" class="form-section">
+      <button type="primary" onTap="goSend">发起送样</button>
+    </view>
+
+    <view a:if="{{order.status >= 2}}" class="form-section">
+      <view class="section-head">
+        <text class="section-title">修订历史</text>
+        <view class="link-btn" onTap="toggleRevision">添加修订</view>
+      </view>
+      <view a:for="{{revisions}}" class="revision-item">
+        <text class="rev-content">{{item.content}}</text>
+        <text class="rev-meta">确认人 {{item.reviewer_name}} · {{item.reviewed_at}}</text>
+      </view>
+      <view a:if="{{revisions.length === 0}}" class="empty-inline">暂无修订记录</view>
+      <view a:if="{{showRevision}}" class="revision-form">
+        <textarea class="form-textarea" value="{{revisionContent}}" onInput="onRevisionInput" placeholder="备注错误信息..." />
+        <view class="picker-row" onTap="chooseReviewer">
+          {{reviewer ? '第二人确认：' + reviewer.name : '选择第二人确认'}}
+        </view>
+        <view class="btn-small" onTap="submitRevision">提交修订</view>
+      </view>
+    </view>
+
+    <view class="action-row">
+      <view class="action-link" onTap="printPdf">导出 PDF</view>
+      <view a:if="{{order.status === 2}}" class="action-link" onTap="archive">归档</view>
+    </view>
+  </view>
+</scroll-view>

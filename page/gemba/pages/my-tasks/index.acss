@@ -1,0 +1,42 @@
+@import '../shared.acss';
+
+.task-card {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.task-desc {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.task-meta {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.escalated {
+  display: inline-block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #fa8c16;
+  background: #fff7e6;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.task-card .btn-small {
+  margin-top: 16rpx;
+  display: inline-block;
+}
+
+.empty-inline {
+  text-align: center;
+  color: #999;
+  padding: 80rpx 24rpx;
+}

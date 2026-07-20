@@ -1,0 +1,50 @@
+<import src="/util/lifecycle.axml" />
+
+<view class="page">
+  <view class="user-bar">
+    <view class="user-info">
+      <text class="user-name">{{userName}}</text>
+      <text a:if="{{userDept}}" class="user-dept">{{userDept}}</text>
+      <text a:if="{{authMock}}" class="user-mock">开发模式</text>
+    </view>
+    <view class="user-action" onTap="onRetryLogin">{{loggedIn ? '重新登录' : '去登录'}}</view>
+  </view>
+
+  <view class="hero">
+    <text class="hero-title">Gemba 数字化</text>
+    <text class="hero-desc">发起 → 现场 → 跟踪 → 结束</text>
+  </view>
+
+  <view class="quick-actions">
+    <view class="action-btn" onTap="goMyTasks">我的任务</view>
+    <view class="action-btn secondary" onTap="goSessionList">Gemba 清单</view>
+  </view>
+
+  <view class="section-title">工作流阶段</view>
+  <view class="stage-grid">
+    <view
+      a:for="{{stages}}"
+      class="stage-card"
+      data-page="{{item.page}}"
+      onTap="onStageTap"
+    >
+      <image class="stage-icon" src="{{item.icon}}" mode="aspectFit" />
+      <text class="stage-title">{{item.title}}</text>
+      <text class="stage-sub">{{item.subtitle}}</text>
+    </view>
+  </view>
+
+  <view class="section-title">最近 Gemba</view>
+  <view a:if="{{recentSessions.length === 0}}" class="empty">暂无记录，请先发起 Gemba</view>
+  <view
+    a:for="{{recentSessions}}"
+    class="session-item"
+    data-id="{{item.id}}"
+    onTap="openSession"
+  >
+    <text class="session-area">{{item.area || '未填写区域'}}</text>
+    <text class="session-meta">{{item.initiate_date}} · {{item.initiator_name}}</text>
+  </view>
+</view>
+
+<template is="lifecycle" a:if="{{debug}}" />

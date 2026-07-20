@@ -1,0 +1,26 @@
+@import '../shared.acss';
+
+.or-divider {
+  text-align: center;
+  color: #999;
+  font-size: 24rpx;
+  margin: 24rpx 0;
+}
+
+.order-preview {
+  border-left: 6rpx solid #13c2c2;
+}
+
+.preview-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.preview-line {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  padding: 4rpx 0;
+}

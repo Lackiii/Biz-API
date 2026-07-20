@@ -1,0 +1,24 @@
+<view a:if="{{session}}" class="form-page">
+  <view class="detail-header">
+    <text class="detail-area">{{session.area}}</text>
+    <text class="detail-status">{{session.statusLabel}}</text>
+  </view>
+  <view class="detail-meta">
+    <text>发起人：{{session.initiator_name}}</text>
+    <text>部门：{{session.department_name}}</text>
+    <text>日期：{{session.initiate_date}}</text>
+  </view>
+  <view class="theme-row">
+    <text a:for="{{session.themes}}" class="mini-tag">{{item}}</text>
+  </view>
+
+  <view class="section-title">现场问题 ({{issues.length}})</view>
+  <view a:for="{{issues}}" class="issue-card">
+    <text class="issue-type">{{item.issue_type}}</text>
+    <text class="issue-desc">{{item.description}}</text>
+    <text class="issue-meta">责任人 {{item.owner_name}} · 截止 {{item.deadline}} · {{item.statusLabel}}</text>
+  </view>
+  <view a:if="{{issues.length === 0}}" class="empty-inline">暂无问题记录</view>
+
+  <button a:if="{{session.status !== 'COMPLETED'}}" type="primary" class="submit-btn" onTap="goOnsite">继续现场记录</button>
+</view>

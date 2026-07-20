@@ -1,0 +1,32 @@
+<view class="form-page">
+  <view class="form-section">
+    <view class="form-label">扫描交接单二维码</view>
+    <button type="primary" onTap="scanCode">扫码签收</button>
+    <view class="or-divider">或手动输入 QR Token</view>
+    <input class="form-input" value="{{scanToken}}" onInput="onTokenInput" placeholder="送样单 QR Token" />
+  </view>
+
+  <view a:if="{{scanToken}}" class="form-section">
+    <view class="form-label required">接收人</view>
+    <input class="form-input" value="{{receiverName}}" onInput="onReceiverInput" placeholder="接收人姓名" />
+  </view>
+
+  <view a:if="{{scanToken}}" class="form-section">
+    <view class="form-label required">接收日期</view>
+    <view class="picker-row" onTap="pickReceiverDate">{{receiverDate}}</view>
+  </view>
+
+  <view a:if="{{scanToken}}" class="form-section">
+    <view class="form-label">签收前拍照（本地留存）</view>
+    <view class="picker-row" onTap="choosePhotos">
+      {{receivePhotos.length ? '已拍 ' + receivePhotos.length + ' 张' : '拍照留存'}}
+    </view>
+  </view>
+
+  <view a:if="{{scanToken}}" class="form-section">
+    <view class="form-label">备注 Comment（{{commentLen}}/255）</view>
+    <textarea class="form-textarea" value="{{comment}}" onInput="onCommentInput" placeholder="接收备注，最多255字符" maxlength="255" />
+  </view>
+
+  <button a:if="{{scanToken}}" type="primary" class="submit-btn" onTap="submit">确认接收</button>
+</view>

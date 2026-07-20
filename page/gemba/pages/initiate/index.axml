@@ -1,0 +1,51 @@
+<view class="form-page">
+  <view class="form-section">
+    <view class="form-label">发起人</view>
+    <view class="form-row">
+      <input class="form-input" value="{{form.initiator_name}}" disabled="{{!useCustomInitiator}}" data-field="initiator_name" onInput="onInput" placeholder="默认当前用户" />
+      <view class="link-btn" onTap="toggleCustomInitiator">{{useCustomInitiator ? '使用默认' : '代他人发起'}}</view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">发起部门</view>
+    <view class="form-row">
+      <input class="form-input" value="{{form.department_name}}" disabled="{{!useCustomDept}}" data-field="department_name" onInput="onInput" placeholder="默认当前部门" />
+      <view class="link-btn" onTap="toggleCustomDept">{{useCustomDept ? '自动选择' : '手动填写'}}</view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">发起日期</view>
+    <view class="picker-row" onTap="pickDate">
+      <text>{{form.initiate_date || '请选择日期'}}</text>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">Gemba 主题（可多选）</view>
+    <picker mode="selector" range="{{themePresets}}" value="{{themeIndex}}" onChange="onThemeChange">
+      <view class="picker-row">{{selectedPreset || '从预设选择'}}</view>
+    </picker>
+    <input class="form-input" value="{{form.custom_theme}}" data-field="custom_theme" onInput="onInput" placeholder="或手动输入主题" />
+    <view class="btn-small" onTap="addTheme">添加主题</view>
+    <view class="tag-list">
+      <view a:for="{{selectedThemes}}" class="tag" data-index="{{index}}" onTap="removeTheme">{{item}} ×</view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">参与人员</view>
+    <view class="picker-row" onTap="chooseParticipants">
+      {{participants.length ? '已选 ' + participants.length + ' 人' : '从通讯录选择'}}
+    </view>
+    <view a:for="{{participants}}" class="participant">{{item.name}}</view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">Gemba 区域</view>
+    <input class="form-input" value="{{form.area}}" data-field="area" onInput="onInput" placeholder="请输入现场区域" />
+  </view>
+
+  <button type="primary" class="submit-btn" onTap="submit">发起 Gemba</button>
+</view>

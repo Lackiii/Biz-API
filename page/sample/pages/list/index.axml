@@ -1,0 +1,16 @@
+<view class="form-page">
+  <view class="tab-row">
+    <view class="tab {{view === 'mine' ? 'active' : ''}}" data-view="mine" onTap="switchView">我的相关</view>
+    <view class="tab {{view === 'dept' ? 'active' : ''}}" data-view="dept" onTap="switchView">本部门</view>
+  </view>
+
+  <view a:if="{{orders.length === 0}}" class="empty-inline">暂无送样单</view>
+  <view a:for="{{orders}}" class="list-item" data-id="{{item.id}}" onTap="openDetail">
+    <view class="list-head">
+      <text class="list-no">{{item.order_no}}</text>
+      <text class="status-tag status-{{item.status}}">{{item.statusLabel}}</text>
+    </view>
+    <text class="list-info">{{item.sample_name || item.sample_info}} · 批号 {{item.batch_no}}</text>
+    <text class="list-dept">{{item.send_dept_name}} → {{item.receive_dept_name}}</text>
+  </view>
+</view>

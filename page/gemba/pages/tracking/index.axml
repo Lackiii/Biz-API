@@ -1,0 +1,60 @@
+<view class="form-page">
+  <view class="form-section">
+    <view class="form-label">关联 Gemba</view>
+    <picker
+      a:if="{{sessions.length}}"
+      mode="selector"
+      range="{{sessions}}"
+      range-key="label"
+      value="{{sessionIndex}}"
+      onChange="onSessionChange"
+    >
+      <view class="picker-row">{{selectedSessionLabel || '点击选择 Gemba'}}</view>
+    </picker>
+    <view a:else class="empty-inline">暂无 Gemba，请先在「发起 / 现场」创建并上报问题</view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">选择待跟踪问题</view>
+    <picker
+      a:if="{{tasks.length}}"
+      mode="selector"
+      range="{{tasks}}"
+      range-key="label"
+      value="{{taskIndex}}"
+      onChange="selectIssue"
+    >
+      <view class="picker-row">{{selectedIssueLabel || '点击选择问题'}}</view>
+    </picker>
+    <view a:elif="{{selectedSessionId}}" class="empty-inline">该 Gemba 下暂无问题</view>
+    <view a:else class="empty-inline">请先选择关联的 Gemba</view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">整改问题记录（新建标题）</view>
+    <input class="form-input" value="{{form.title}}" data-field="title" onInput="onInput" placeholder="整改标题" />
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">整改证据</view>
+    <view class="picker-row" onTap="chooseRectificationEvidence">
+      {{rectificationUrls.length ? '已上传 ' + rectificationUrls.length + ' 张' : '上传整改现场照片'}}
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">解决有困难，Escalate</view>
+    <textarea class="form-textarea" value="{{form.escalation_note}}" data-field="escalation_note" onInput="onInput" placeholder="@ 领导或同事协助..." />
+    <view class="picker-row" onTap="chooseEscalateTarget">
+      {{escalatedTo ? '已 @ ' + escalatedTo.name : '选择升级对象'}}
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">问题跟进（发起人）</view>
+    <textarea class="form-textarea" value="{{form.follow_up_note}}" data-field="follow_up_note" onInput="onInput" placeholder="跟进备注" />
+    <view class="link-btn block" onTap="goFollowUp">查看 Gemba 清单跟进</view>
+  </view>
+
+  <button type="primary" class="submit-btn" onTap="submitTracking">提交跟踪记录</button>
+</view>

@@ -1,0 +1,37 @@
+<view class="form-page">
+  <view class="form-section">
+    <view class="form-label">选择送样单</view>
+    <picker a:if="{{orders.length}}" mode="selector" range="{{orders}}" range-key="sample_name" onChange="onOrderChange">
+      <view class="picker-row">点击选择待送样单据</view>
+    </picker>
+    <view a:else class="empty-inline">暂无待送样单据，请先新建送样单</view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label required">送样人签名</view>
+    <input class="form-input" value="{{senderSignature}}" onInput="onSignatureInput" placeholder="送样人姓名/签名" />
+  </view>
+
+  <view class="form-section">
+    <view class="form-label required">送样日期/时间</view>
+    <view class="picker-row" onTap="pickSendTime">{{sendTime}}</view>
+    <view class="hint">签名日期与时间将一并记录</view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">送样与实物是否一致</view>
+    <view class="match-row">
+      <view class="match-btn {{sampleMatch ? 'active' : ''}}" onTap="toggleMatch">一致</view>
+      <view class="match-btn {{!sampleMatch ? 'warn' : ''}}" onTap="toggleMatch">不一致，需修改</view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">送样现场拍照</view>
+    <view class="picker-row" onTap="choosePhotos">
+      {{samplePhotos.length ? '已拍 ' + samplePhotos.length + ' 张' : '拍照上传'}}
+    </view>
+  </view>
+
+  <button type="primary" class="submit-btn" onTap="submit">确认发起送样</button>
+</view>

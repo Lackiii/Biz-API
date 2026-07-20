@@ -1,0 +1,118 @@
+@import '../shared.acss';
+
+.detail-scroll {
+  height: 100vh;
+}
+
+.detail-group {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.group-title {
+  font-size: 26rpx;
+  color: #13c2c2;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.detail-row {
+  display: flex;
+  padding: 10rpx 0;
+  font-size: 26rpx;
+}
+
+.detail-row .label {
+  width: 160rpx;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.detail-row .value {
+  flex: 1;
+  color: #333;
+  word-break: break-all;
+}
+
+.detail-card {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-no {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.link-btn {
+  color: #13c2c2;
+  font-size: 26rpx;
+}
+
+.revision-item {
+  border-top: 1rpx solid #f0f0f0;
+  padding: 16rpx 0;
+}
+
+.rev-content {
+  display: block;
+  font-size: 26rpx;
+  color: #333;
+}
+
+.rev-meta {
+  display: block;
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.revision-form {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-row {
+  display: flex;
+  justify-content: center;
+  gap: 32rpx;
+  margin: 32rpx 0;
+}
+
+.action-link {
+  color: #13c2c2;
+  font-size: 28rpx;
+}
+
+.empty-inline {
+  color: #999;
+  font-size: 24rpx;
+  padding: 8rpx 0;
+}

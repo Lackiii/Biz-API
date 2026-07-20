@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="hero">
+    <text class="hero-title">JSON → PDF Demo</text>
+    <text class="hero-desc">Mock 业务 JSON · 提交后端 · 预览 PDF</text>
+  </view>
+
+  <view class="section">
+    <text class="label">Mock 模板</text>
+    <picker mode="selector" range="{{presets}}" range-key="label" value="{{presetIndex}}" onChange="onPresetChange">
+      <view class="picker">{{presets[presetIndex].label}} ▾</view>
+    </picker>
+  </view>
+
+  <view class="section">
+    <view class="row">
+      <text class="label">JSON 数据（可编辑）</text>
+      <text class="link" onTap="resetMock">重置</text>
+    </view>
+    <textarea
+      class="json-input"
+      value="{{jsonText}}"
+      maxlength="-1"
+      onInput="onJsonInput"
+      placeholder="业务 JSON"
+    />
+    <text a:if="{{jsonError}}" class="error">{{jsonError}}</text>
+  </view>
+
+  <view class="actions">
+    <button type="primary" loading="{{exporting}}" disabled="{{exporting}}" onTap="exportPdf">
+      生成并预览 PDF
+    </button>
+  </view>
+
+  <view class="hint">
+    <text>流程：编辑 JSON → POST /api/v1/demo/report/pdf → 返回 base64 → openDocument 预览</text>
+    <text>需启动后端：uvicorn main:app --reload --host 0.0.0.0 --port 8000</text>
+  </view>
+</view>

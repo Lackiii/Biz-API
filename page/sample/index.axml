@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="user-bar">
+    <view class="user-info">
+      <text class="user-name">{{userName}}</text>
+      <text a:if="{{userDept}}" class="user-dept">{{userDept}}</text>
+      <text a:if="{{authMock}}" class="user-mock">开发模式</text>
+    </view>
+    <view class="user-action" onTap="onRetryLogin">{{loggedIn ? '重新登录' : '去登录'}}</view>
+  </view>
+
+  <view class="hero">
+    <text class="hero-title">线下送样流程电子化</text>
+    <text class="hero-desc">填单 → 送样 → 扫码签收 → 归档</text>
+  </view>
+
+  <view class="section-title">业务流程</view>
+  <view class="action-grid">
+    <view
+      a:for="{{actions}}"
+      class="action-card"
+      data-page="{{item.page}}"
+      onTap="onActionTap"
+    >
+      <image class="action-icon" src="{{item.icon}}" mode="aspectFit" />
+      <text class="action-title">{{item.title}}</text>
+      <text class="action-sub">{{item.subtitle}}</text>
+    </view>
+  </view>
+
+  <view class="section-title">最近送样单</view>
+  <view a:if="{{recentOrders.length === 0}}" class="empty">暂无送样单</view>
+  <view
+    a:for="{{recentOrders}}"
+    class="order-item"
+    data-id="{{item.id}}"
+    onTap="openDetail"
+  >
+    <view class="order-head">
+      <text class="order-no">{{item.order_no}}</text>
+      <text class="status-tag status-{{item.status}}">{{item.status === 0 ? '已提交' : item.status === 1 ? '已送样' : item.status === 2 ? '已签收' : '已归档'}}</text>
+    </view>
+    <text class="order-meta">{{item.sample_name || item.sample_info}} · {{item.batch_no}}</text>
+    <text class="order-dept">{{item.send_dept_name}} → {{item.receive_dept_name}}</text>
+  </view>
+</view>

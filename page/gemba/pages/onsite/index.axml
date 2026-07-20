@@ -1,0 +1,39 @@
+<view class="form-page">
+  <view a:if="{{session}}" class="session-banner">
+    <text>{{session.area}} · {{session.initiate_date}}</text>
+  </view>
+  <view a:else class="session-banner warn">未关联 Gemba，请从「发起 Gemba」进入</view>
+
+  <view class="form-section">
+    <view class="form-label">问题记录</view>
+    <picker mode="selector" range="{{issuePresets}}" value="{{issueIndex}}" onChange="onIssueTypeChange">
+      <view class="picker-row">类型：{{form.issue_type}}</view>
+    </picker>
+    <textarea class="form-textarea" value="{{form.description}}" data-field="description" onInput="onInput" placeholder="描述现场问题..." />
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">现场证据（合规拍照）</view>
+    <view class="evidence-grid">
+      <image a:for="{{evidenceUrls}}" class="evidence-img" src="{{item}}" mode="aspectFill" />
+      <view class="evidence-add" onTap="chooseEvidence">+</view>
+    </view>
+    <view a:for="{{evidenceUrls}}" class="remove-link" data-index="{{index}}" onTap="removeEvidence">删除图片 {{index + 1}}</view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">确认责任人</view>
+    <view class="picker-row" onTap="chooseOwner">
+      {{owner ? owner.name : '选择责任人（将转入其任务模块）'}}
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">整改 timeline</view>
+    <view class="picker-row" onTap="pickDeadline">
+      {{form.deadline || '选择整改截止日期'}}
+    </view>
+  </view>
+
+  <button type="primary" class="submit-btn" onTap="submit">通知 Owner</button>
+</view>

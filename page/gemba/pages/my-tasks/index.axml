@@ -1,0 +1,10 @@
+<view class="form-page">
+  <view a:if="{{tasks.length === 0}}" class="empty-inline">暂无指派给您的 Gemba 任务</view>
+  <view a:for="{{tasks}}" class="task-card">
+    <text class="task-desc">{{item.description || item.title}}</text>
+    <text class="task-meta">截止 {{item.deadline}} · {{item.statusLabel}}</text>
+    <text a:if="{{item.is_escalated}}" class="escalated">已升级</text>
+    <view a:if="{{item.status === 'OPEN'}}" class="btn-small" data-id="{{item.id}}" onTap="acceptTask">接受任务</view>
+  </view>
+  <button a:if="{{tasks.length}}" type="primary" class="submit-btn" onTap="goTracking">去整改跟踪</button>
+</view>

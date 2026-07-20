@@ -1,0 +1,42 @@
+@import '../shared.acss';
+
+.form-scroll {
+  height: 100vh;
+}
+
+.section-block {
+  margin-bottom: 8rpx;
+}
+
+.block-title {
+  font-size: 26rpx;
+  color: #13c2c2;
+  font-weight: 600;
+  padding: 16rpx 8rpx 8rpx;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.chip {
+  padding: 20rpx 28rpx;
+  border: 1rpx solid #e8e8e8;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  color: #666;
+  background: #fafafa;
+  min-height: 72rpx;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.chip.active {
+  background: #e6fffb;
+  border-color: #13c2c2;
+  color: #13c2c2;
+}

@@ -1,0 +1,104 @@
+<scroll-view scroll-y class="form-scroll">
+  <view class="form-page">
+    <view class="section-block">
+      <view class="block-title">基本信息</view>
+      <view class="form-section">
+        <view class="form-label required">供应方</view>
+        <input class="form-input" value="{{form.supplier}}" data-field="supplier" onInput="onInput" placeholder="供应商/供应方名称" />
+      </view>
+      <view class="form-section">
+        <view class="form-label required">运输日期</view>
+        <view class="picker-row" onTap="pickTransportDate">{{form.transport_date || '请选择日期'}}</view>
+      </view>
+    </view>
+
+    <view class="section-block">
+      <view class="block-title">联系方式</view>
+      <view class="form-section">
+        <view class="form-label">姓名</view>
+        <input class="form-input" value="{{form.contact_name}}" data-field="contact_name" onInput="onInput" placeholder="联系人姓名" />
+      </view>
+      <view class="form-section">
+        <view class="form-label">部门</view>
+        <input class="form-input" value="{{form.contact_dept}}" data-field="contact_dept" onInput="onInput" placeholder="联系人部门" />
+      </view>
+      <view class="form-section">
+        <view class="form-label">邮箱</view>
+        <input class="form-input" value="{{form.contact_email}}" data-field="contact_email" onInput="onInput" placeholder="联系邮箱" />
+      </view>
+    </view>
+
+    <view class="section-block">
+      <view class="block-title">运输条件</view>
+      <view class="form-section">
+        <view class="form-label required">运输条件（可多选）</view>
+        <view class="chip-row">
+          <view
+            a:for="{{transportOptions}}"
+            class="chip {{selectedTransport.indexOf(item) >= 0 ? 'active' : ''}}"
+            data-item="{{item}}"
+            onTap="toggleTransport"
+          >{{item}}</view>
+        </view>
+        <input
+          a:if="{{selectedTransport.indexOf('其他') >= 0}}"
+          class="form-input"
+          value="{{form.transport_condition_other}}"
+          data-field="transport_condition_other"
+          onInput="onInput"
+          placeholder="请补充其他运输条件"
+        />
+      </view>
+    </view>
+
+    <view class="section-block">
+      <view class="block-title">样品信息</view>
+      <view class="form-section">
+        <view class="form-label required">样品批号</view>
+        <input class="form-input" value="{{form.batch_no}}" data-field="batch_no" onInput="onInput" placeholder="样品批号" />
+      </view>
+      <view class="form-section">
+        <view class="form-label required">样品名称</view>
+        <input class="form-input" value="{{form.sample_name}}" data-field="sample_name" onInput="onInput" placeholder="样品名称" />
+      </view>
+      <view class="form-section">
+        <view class="form-label">样品浓度</view>
+        <input class="form-input" value="{{form.concentration}}" data-field="concentration" onInput="onInput" placeholder="如 10mg/mL" />
+      </view>
+      <view class="form-section">
+        <view class="form-label">样品规格</view>
+        <input class="form-input" value="{{form.specification}}" data-field="specification" onInput="onInput" placeholder="规格" />
+      </view>
+      <view class="form-section">
+        <view class="form-label">储存条件</view>
+        <input class="form-input" value="{{form.storage_condition}}" data-field="storage_condition" onInput="onInput" placeholder="如 2-8℃避光" />
+      </view>
+      <view class="form-section">
+        <view class="form-label">样品支数</view>
+        <input class="form-input" type="number" value="{{form.quantity}}" data-field="quantity" onInput="onInput" placeholder="支数" />
+      </view>
+    </view>
+
+    <view class="section-block">
+      <view class="block-title">其他</view>
+      <view class="form-section">
+        <view class="form-label">备注（如用途）</view>
+        <textarea class="form-textarea" value="{{form.remark}}" data-field="remark" onInput="onInput" placeholder="样品用途等备注信息" />
+      </view>
+      <view class="form-section">
+        <view class="form-label">接收部门</view>
+        <picker mode="selector" range="{{receiveDepts}}" range-key="dept_name" value="{{deptIndex}}" onChange="onDeptChange">
+          <view class="picker-row">{{receiveDepts[deptIndex].dept_name}}</view>
+        </picker>
+      </view>
+      <view class="form-section">
+        <view class="form-label">样品拍照</view>
+        <view class="picker-row" onTap="choosePhotos">
+          {{samplePhotos.length ? '已选 ' + samplePhotos.length + ' 张' : '拍照或选图上传'}}
+        </view>
+      </view>
+    </view>
+
+    <button type="primary" class="submit-btn" onTap="submit">提交并生成送样单号</button>
+  </view>
+</scroll-view>

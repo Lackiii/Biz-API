@@ -1,0 +1,13 @@
+<view class="form-page">
+  <view a:if="{{sessions.length === 0}}" class="empty-inline">暂无 Gemba 记录</view>
+  <view a:for="{{sessions}}" class="list-item" data-id="{{item.id}}" onTap="openDetail">
+    <view class="list-head">
+      <text class="list-title">{{item.area}}</text>
+      <text class="list-status">{{item.statusLabel}}</text>
+    </view>
+    <text class="list-meta">{{item.initiate_date}} · {{item.initiator_name}} · {{item.department_name}}</text>
+    <view class="theme-row">
+      <text a:for="{{item.themes}}" class="mini-tag">{{item}}</text>
+    </view>
+  </view>
+</view>

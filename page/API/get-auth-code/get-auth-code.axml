@@ -1,0 +1,14 @@
+<view class="page">
+  <view class="page-section">
+    <view class="tip">企业内部应用小程序免登（官方流程）</view>
+    <view class="tip-sub">getAuthCode → 服务端 access_token → getuserinfo</view>
+    <view a:if="{{loggedIn}}" class="status-box">
+      <text class="status-line">corpId：{{corpId}}</text>
+      <text class="status-line">已登录：{{userName}}</text>
+      <text class="status-line">userId：{{userId}}</text>
+      <text a:if="{{unionId}}" class="status-line">unionId：{{unionId}}</text>
+      <text a:if="{{authMock}}" class="status-mock">演示模式（未配置 Client ID/Secret/CorpId）</text>
+    </view>
+    <button type="primary" onTap="getAuthCode">免登登录</button>
+  </view>
+</view>

@@ -1,0 +1,49 @@
+<view class="form-page">
+  <view class="form-section">
+    <view class="form-label">导出 Gemba 清单（筛选）</view>
+    <view class="filter-row">
+      <view class="picker-row half" data-field="start_date" onTap="pickFilterDate">起始：{{filters.start_date || '不限'}}</view>
+      <view class="picker-row half" data-field="end_date" onTap="pickFilterDate">截止：{{filters.end_date || '不限'}}</view>
+    </view>
+    <input class="form-input" value="{{filters.department_name}}" data-field="department_name" onInput="onInput" placeholder="按部门筛选" />
+    <view class="btn-row">
+      <view class="btn-small" onTap="doExport">查询</view>
+      <view class="btn-small" onTap="downloadExcel">导出 Excel</view>
+    </view>
+  </view>
+
+  <view a:if="{{stats}}" class="form-section">
+    <view class="form-label">统计概览</view>
+    <text class="card-meta">问题总数 {{stats.total_issues}} · 解决率 {{stats.resolved_rate}}</text>
+  </view>
+
+  <view class="form-section">
+    <view class="form-label">解决过程清单</view>
+    <view class="tab-row">
+      <view class="tab {{processView === 'phase' ? 'active' : ''}}" data-view="phase" onTap="switchProcessView">分阶段清单</view>
+      <view class="tab {{processView === 'full' ? 'active' : ''}}" data-view="full" onTap="switchProcessView">全过程清单</view>
+    </view>
+  </view>
+
+  <view a:for="{{exportData}}" class="export-card">
+    <view class="card-head">
+      <text class="card-title">{{item.area}}</text>
+      <text class="card-status">{{item.statusLabel}}</text>
+    </view>
+    <text class="card-meta">{{item.initiate_date}} · {{item.department_name}} · {{item.issueCount}} 个问题</text>
+
+    <view a:if="{{processView === 'phase'}}" class="phase-list">
+      <text class="phase-item">① 发起：{{item.initiator_name}}</text>
+      <text class="phase-item">② 现场：{{item.issueCount}} 项问题</text>
+      <text class="phase-item">③ 跟踪：{{item.tracking.length}} 条记录</text>
+    </view>
+
+    <view a:if="{{processView === 'full'}}" class="phase-list">
+      <text a:for="{{item.issues}}" class="phase-item">· {{item.description}}</text>
+    </view>
+
+    <view a:if="{{item.status !== 'COMPLETED'}}" class="close-btn" data-id="{{item.id}}" onTap="closeSession">结束本次 Gemba</view>
+  </view>
+
+  <view a:if="{{exportData.length === 0}}" class="empty-inline">暂无数据</view>
+</view>
