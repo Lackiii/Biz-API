@@ -1,12 +1,14 @@
 """钉钉开放平台 API 封装（企业内部应用小程序免登）。"""
 import os
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
 TOKEN_URL = "https://api.dingtalk.com/v1.0/oauth2/{corp_id}/token"
 USER_INFO_URL = "https://oapi.dingtalk.com/topapi/v2/user/getuserinfo"
+USER_GET_URL = "https://oapi.dingtalk.com/topapi/v2/user/get"
+DEPT_GET_URL = "https://oapi.dingtalk.com/topapi/v2/department/get"
 
 
 class DingTalkAuthError(Exception):
@@ -111,6 +113,37 @@ class DingTalkService:
             "dept_id": "",
             "dept_name": "",
         }
+
+    def _post_oapi(self, url: str, corp_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        access_token = self.get_access_token(corp_id)
+        with httpx.Client(timeout=15) as client:
+            resp = client.post(url, params={"access_token": access_token}, json=payload)
+            resp.raise_for_status()
+            body = resp.json()
+        errcode = body.get("errcode")
+        if errcode != 0:
+            raise DingTalkAuthError(body.get("errmsg") or "钉钉接口调用失败", code=errcode)
+        return body.get("result") or {}
+
+    def get_user_departments(
+        self, userid: str, corp_id: Optional[str] = None
+    ) -> List[Dict[str, str]]:
+        """查询用户所属部门列表（dept_id + dept_name）。"""
+        resolved_corp_id = self.resolve_corp_id(corp_id)
+        user = self._post_oapi(USER_GET_URL, resolved_corp_id, {"userid": userid})
+        dept_ids = user.get("dept_id_list") or user.get("department") or []
+        departments: List[Dict[str, str]] = []
+        for dept_id in dept_ids:
+            dept = self._post_oapi(
+                DEPT_GET_URL, resolved_corp_id, {"dept_id": int(dept_id)}
+            )
+            departments.append(
+                {
+                    "dept_id": str(dept_id),
+                    "dept_name": dept.get("name") or str(dept_id),
+                }
+            )
+        return departments
 
 
 dingtalk_service = DingTalkService()

@@ -11,6 +11,7 @@
     "**/.DS_Store",
     "util/gemba/mock.js",
     "前端开发方案.md",
-    "image"
+    ".git",
+    ".mini-ide"
   ]
 }

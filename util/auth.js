@@ -81,7 +81,7 @@ function unwrapLoginData(body) {
 function getAuthCode() {
   return new Promise((resolve, reject) => {
     dd.getAuthCode({
-      corpId: getCorpId(),
+      corpId: "ding354178bcca10f097723e5defd4f475f5",
       success: (res) => {
         const authCode = res.authCode || res.code;
         if (authCode) {

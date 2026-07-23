@@ -208,6 +208,8 @@ export function getExportUrl(params = {}) {
 /** 发起计划：创建并 LAUNCH */
 export function createAndLaunchPlan({
   title,
+  initiator_id,
+  initiator_name,
   department_id,
   department_name,
   area,
@@ -218,6 +220,8 @@ export function createAndLaunchPlan({
 }) {
   return createPlan({
     title: title || `${scheduled_date || ''} ${area || ''} Gemba`.trim(),
+    initiator_id,
+    initiator_name,
     department_id,
     department_name,
     area,

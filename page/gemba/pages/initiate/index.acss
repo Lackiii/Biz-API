@@ -1,1 +1,23 @@
 @import '../shared.acss';
+
+.form-row-flex {
+  flex: 1;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.form-row-actions {
+  margin-top: 12rpx;
+  gap: 24rpx;
+}
+
+.picker-hint {
+  font-size: 24rpx;
+  color: #108ee9;
+}
+
+.field-tip {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #999;
+}

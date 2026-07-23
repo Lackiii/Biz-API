@@ -1,7 +1,8 @@
 """钉钉小程序免登：authCode → access_token → getuserinfo → JWT。"""
 import os
+from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from schemas.gemba import LoginRequest, LoginResponse
 from services.dingtalk_service import DingTalkAuthError, dingtalk_service
@@ -73,3 +74,36 @@ def me():
         "message": "请携带 Authorization: Bearer <token>",
         "dingtalk_configured": dingtalk_service.has_credentials,
     }
+
+
+@router.get("/org/users/{userid}/departments")
+def get_user_departments(
+    userid: str,
+    corp_id: Optional[str] = Query(None),
+):
+    """查询指定人员所属部门，供发起 Gemba 时代他人发起时选择发起部门。"""
+    if not userid:
+        raise HTTPException(status_code=400, detail="缺少 userid")
+
+    if dingtalk_service.has_credentials:
+        try:
+            return dingtalk_service.get_user_departments(userid, corp_id=corp_id)
+        except DingTalkAuthError as e:
+            raise HTTPException(
+                status_code=502,
+                detail=f"查询用户部门失败: {e}",
+            ) from e
+        except Exception as e:
+            raise HTTPException(
+                status_code=502,
+                detail=f"钉钉接口调用异常: {e}",
+            ) from e
+
+    # 本地未配置钉钉凭证时的演示数据
+    return [
+        {
+            "dept_id": os.getenv("DEMO_DEPT_ID", "dept_qc"),
+            "dept_name": os.getenv("DEMO_DEPT_NAME", "QC 检测中心"),
+        },
+        {"dept_id": "dept_prod", "dept_name": "生产部"},
+    ]

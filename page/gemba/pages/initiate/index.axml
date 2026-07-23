@@ -2,17 +2,33 @@
   <view class="form-section">
     <view class="form-label">发起人</view>
     <view class="form-row">
-      <input class="form-input" value="{{form.initiator_name}}" disabled="{{!useCustomInitiator}}" data-field="initiator_name" onInput="onInput" placeholder="默认当前用户" />
-      <view class="link-btn" onTap="toggleCustomInitiator">{{useCustomInitiator ? '使用默认' : '代他人发起'}}</view>
+      <view class="picker-row form-row-flex" onTap="chooseInitiator">
+        <text>{{form.initiator_name || '请从通讯录选择'}}</text>
+        <text class="picker-hint">{{isProxyMode ? '代他人发起' : '本人发起'}}</text>
+      </view>
+    </view>
+    <view class="form-row form-row-actions">
+      <view class="link-btn" onTap="chooseInitiator">从通讯录选择</view>
+      <view a:if="{{isProxyMode}}" class="link-btn" onTap="resetToSelf">恢复本人发起</view>
     </view>
   </view>
 
   <view class="form-section">
     <view class="form-label">发起部门</view>
-    <view class="form-row">
-      <input class="form-input" value="{{form.department_name}}" disabled="{{!useCustomDept}}" data-field="department_name" onInput="onInput" placeholder="默认当前部门" />
-      <view class="link-btn" onTap="toggleCustomDept">{{useCustomDept ? '自动选择' : '手动填写'}}</view>
-    </view>
+    <view a:if="{{deptLoading}}" class="picker-row">正在加载该人员部门...</view>
+    <picker
+      a:else
+      mode="selector"
+      range="{{deptNames}}"
+      value="{{deptIndex}}"
+      disabled="{{!deptNames.length}}"
+      onChange="onDeptChange"
+    >
+      <view class="picker-row">
+        {{form.department_name || (deptNames.length ? '请选择发起部门' : '暂无可选部门')}}
+      </view>
+    </picker>
+    <view class="field-tip">仅可选择当前发起人所在部门</view>
   </view>
 
   <view class="form-section">

@@ -1,13 +1,44 @@
 import { THEME_PRESETS } from '/util/gemba/constants';
 import { createAndLaunchPlan } from '/util/gemba/api';
 import { getCurrentUser } from '/util/user';
-import { getErrorMessage } from '/util/request';
+import { getCorpId } from '/util/auth';
+import { request, buildQuery, getErrorMessage } from '/util/request';
+
+function deptsFromUser(user) {
+  if (!user) return [];
+  if (Array.isArray(user.departments) && user.departments.length) {
+    return user.departments
+      .map((d) => ({
+        dept_id: String(d.dept_id || d.id || ''),
+        dept_name: d.dept_name || d.name || '',
+      }))
+      .filter((d) => d.dept_id || d.dept_name);
+  }
+  if (Array.isArray(user.department_ids) && user.department_ids.length) {
+    const names = user.department_names || [];
+    return user.department_ids.map((id, i) => ({
+      dept_id: String(id),
+      dept_name: names[i] || (i === 0 ? user.dept_name : String(id)) || String(id),
+    }));
+  }
+  if (user.dept_id || user.dept_name) {
+    return [
+      {
+        dept_id: String(user.dept_id || ''),
+        dept_name: user.dept_name || '未指定部门',
+      },
+    ];
+  }
+  return [];
+}
 
 Page({
   data: {
     themePresets: THEME_PRESETS,
     form: {
+      initiator_id: '',
       initiator_name: '',
+      department_id: '',
       department_name: '',
       initiate_date: '',
       area: '',
@@ -17,18 +48,18 @@ Page({
     selectedPreset: '',
     selectedThemes: [],
     participants: [],
-    useCustomInitiator: false,
-    useCustomDept: false,
+    /** false=本人发起；true=代他人发起 */
+    isProxyMode: false,
+    deptOptions: [],
+    deptNames: [],
+    deptIndex: 0,
+    deptLoading: false,
     submitting: false,
   },
   onLoad() {
-    const user = getCurrentUser();
     const today = this.formatDate(new Date());
-    this.setData({
-      'form.initiator_name': user.name,
-      'form.department_name': user.dept_name || '',
-      'form.initiate_date': today,
-    });
+    this.setData({ 'form.initiate_date': today });
+    this.resetToSelf();
   },
   formatDate(d) {
     const y = d.getFullYear();
@@ -36,25 +67,129 @@ Page({
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
   },
+  applyDepartmentSelection(depts, preferredId) {
+    const options = (depts || []).filter((d) => d && (d.dept_id || d.dept_name));
+    let deptIndex = 0;
+    if (preferredId) {
+      const found = options.findIndex((d) => String(d.dept_id) === String(preferredId));
+      if (found >= 0) deptIndex = found;
+    }
+    const selected = options[deptIndex] || { dept_id: '', dept_name: '' };
+    this.setData({
+      deptOptions: options,
+      deptNames: options.map((d) => d.dept_name || d.dept_id || '未命名部门'),
+      deptIndex,
+      'form.department_id': selected.dept_id || '',
+      'form.department_name': selected.dept_name || '',
+    });
+  },
+  resetToSelf() {
+    const user = getCurrentUser();
+    const localDepts = deptsFromUser(user);
+    this.setData({
+      isProxyMode: false,
+      'form.initiator_id': user.user_id || '',
+      'form.initiator_name': user.name || '',
+    });
+    this.applyDepartmentSelection(localDepts, user.dept_id);
+    if (user.user_id) {
+      this.loadUserDepartments(user.user_id, { keepLocalFallback: true, preferredId: user.dept_id });
+    }
+  },
+  loadUserDepartments(userId, { keepLocalFallback = false, preferredId = '' } = {}) {
+    if (!userId) return Promise.resolve();
+    this.setData({ deptLoading: true });
+    const corpId = getCorpId();
+    return request({
+      url: `/org/users/${encodeURIComponent(userId)}/departments${buildQuery({
+        corp_id: corpId || undefined,
+      })}`,
+    })
+      .then((list) => {
+        const depts = (Array.isArray(list) ? list : []).map((d) => ({
+          dept_id: String(d.dept_id || d.id || ''),
+          dept_name: d.dept_name || d.name || '',
+        }));
+        if (!depts.length) {
+          if (!keepLocalFallback) {
+            this.applyDepartmentSelection([]);
+            dd.showToast({ content: '该人员暂无可用部门' });
+          }
+          return;
+        }
+        this.applyDepartmentSelection(depts, preferredId);
+      })
+      .catch((err) => {
+        if (!keepLocalFallback) {
+          this.applyDepartmentSelection([]);
+          dd.showToast({
+            type: 'fail',
+            content: getErrorMessage(err, '获取部门失败'),
+          });
+        }
+      })
+      .then(() => {
+        this.setData({ deptLoading: false });
+      });
+  },
+  chooseInitiator() {
+    dd.chooseContact({
+      title: '选择发起人',
+      chooseType: 'single',
+      includeMe: true,
+      success: (res) => {
+        const picked = (res.users && res.users[0]) || res;
+        const userId = picked.userId || picked.emplId || picked.userid || '';
+        const name = picked.name || '';
+        if (!userId && !name) {
+          dd.showToast({ content: '未获取到人员信息' });
+          return;
+        }
+        const me = getCurrentUser();
+        const isSelf =
+          !userId ||
+          String(userId) === String(me.user_id) ||
+          String(userId) === String(me.dingtalk_userid);
+
+        if (isSelf) {
+          this.resetToSelf();
+          return;
+        }
+
+        this.setData({
+          isProxyMode: true,
+          'form.initiator_id': userId,
+          'form.initiator_name': name,
+          'form.department_id': '',
+          'form.department_name': '',
+          deptOptions: [],
+          deptNames: [],
+          deptIndex: 0,
+        });
+        this.loadUserDepartments(userId);
+      },
+      fail: (err) => {
+        if (err && (err.errorMessage === '用户取消操作' || err.error === 11)) return;
+        dd.showToast({
+          type: 'fail',
+          content: getErrorMessage(err, '选择发起人失败'),
+        });
+      },
+    });
+  },
+  onDeptChange(e) {
+    const idx = Number(e.detail.value);
+    const dept = this.data.deptOptions[idx];
+    if (!dept) return;
+    this.setData({
+      deptIndex: idx,
+      'form.department_id': dept.dept_id || '',
+      'form.department_name': dept.dept_name || '',
+    });
+  },
   onInput(e) {
     const { field } = e.currentTarget.dataset;
     this.setData({ [`form.${field}`]: e.detail.value });
-  },
-  toggleCustomInitiator() {
-    const useCustomInitiator = !this.data.useCustomInitiator;
-    const user = getCurrentUser();
-    this.setData({
-      useCustomInitiator,
-      'form.initiator_name': useCustomInitiator ? '' : user.name,
-    });
-  },
-  toggleCustomDept() {
-    const useCustomDept = !this.data.useCustomDept;
-    const user = getCurrentUser();
-    this.setData({
-      useCustomDept,
-      'form.department_name': useCustomDept ? '' : (user.dept_name || ''),
-    });
   },
   pickDate() {
     dd.datePicker({
@@ -96,10 +231,11 @@ Page({
     this.setData({ selectedThemes });
   },
   chooseParticipants() {
-    dd.chooseContact({
-      chooseType: 'multi',
+    dd.complexChoose({
+      title: '选择参与人员',
+      multiple: 'true',
       includeMe: true,
-      multiChooseMax: 20,
+      maxUser: 20,
       success: (res) => {
         const users = (res.users || []).map((u) => ({
           user_id: u.userId || u.emplId || u.name,
@@ -110,8 +246,16 @@ Page({
     });
   },
   submit() {
-    const { form, selectedThemes, participants, submitting } = this.data;
+    const { form, selectedThemes, participants, submitting, deptOptions } = this.data;
     if (submitting) return;
+    if (!form.initiator_name) {
+      dd.showToast({ content: '请选择发起人' });
+      return;
+    }
+    if (!deptOptions.length || !form.department_name) {
+      dd.showToast({ content: '请选择发起部门' });
+      return;
+    }
     if (!form.initiate_date) {
       dd.showToast({ content: '请选择发起日期' });
       return;
@@ -120,14 +264,15 @@ Page({
       dd.showToast({ content: '请填写 Gemba 区域' });
       return;
     }
-    const user = getCurrentUser();
     const participant_ids = participants.map((p) => p.user_id).filter(Boolean);
     this.setData({ submitting: true });
     dd.showLoading({ content: '提交中...' });
     createAndLaunchPlan({
       title: `${form.initiate_date} ${form.area.trim()}`,
-      department_id: user.dept_id || 'DEPT-UNKNOWN',
-      department_name: form.department_name || user.dept_name || '未指定部门',
+      initiator_id: form.initiator_id || '',
+      initiator_name: form.initiator_name,
+      department_id: form.department_id || 'DEPT-UNKNOWN',
+      department_name: form.department_name,
       area: form.area.trim(),
       scheduled_date: form.initiate_date,
       topics: selectedThemes,
