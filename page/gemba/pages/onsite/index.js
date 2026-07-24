@@ -1,5 +1,7 @@
 import { ISSUE_PRESETS } from '/util/gemba/constants';
 import { createIssueWithImages, getPlan } from '/util/gemba/api';
+import { getCorpId } from '/util/auth';
+import { DINGTALK_AGENT_ID } from '/util/config';
 import { getErrorMessage } from '/util/request';
 
 Page({
@@ -57,16 +59,35 @@ Page({
     });
   },
   chooseOwner() {
-    dd.chooseContact({
-      chooseType: 'single',
-      includeMe: false,
+    const corpId = getCorpId() || '';
+    dd.complexChoose({
+      title: '选择责任人',
+      corpId: corpId || undefined,
+      appId: String(DINGTALK_AGENT_ID || ''),
+      multiple: false,
+      maxUsers: 1,
+      limitTips: '只能选择1人',
+      responseUserOnly: true,
+      deptId: '-1',
+      startWithDepartmentId: '0',
       success: (res) => {
-        const user = (res.users && res.users[0]) || res;
+        const user = (res.users && res.users[0]) || null;
+        if (!user) {
+          dd.showToast({ content: '请选择一位责任人' });
+          return;
+        }
         this.setData({
           owner: {
-            user_id: user.userId || user.emplId || user.name,
+            user_id: user.userId || user.emplId || user.userid || user.name,
             name: user.name,
           },
+        });
+      },
+      fail: (err) => {
+        if (err && (err.errorMessage === '用户取消操作' || err.error === 11)) return;
+        dd.showToast({
+          type: 'fail',
+          content: getErrorMessage(err, '选择责任人失败'),
         });
       },
     });

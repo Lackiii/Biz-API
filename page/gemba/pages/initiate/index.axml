@@ -15,20 +15,20 @@
 
   <view class="form-section">
     <view class="form-label">发起部门</view>
-    <view a:if="{{deptLoading}}" class="picker-row">正在加载该人员部门...</view>
+    <view class="picker-row form-row-flex" onTap="chooseDepartment">
+      <text>{{form.department_name || '从通讯录选择部门'}}</text>
+      <text class="picker-hint">选择</text>
+    </view>
     <picker
-      a:else
+      a:if="{{deptNames.length > 1}}"
       mode="selector"
       range="{{deptNames}}"
       value="{{deptIndex}}"
-      disabled="{{!deptNames.length}}"
       onChange="onDeptChange"
     >
-      <view class="picker-row">
-        {{form.department_name || (deptNames.length ? '请选择发起部门' : '暂无可选部门')}}
-      </view>
+      <view class="link-btn">在已选部门中切换</view>
     </picker>
-    <view class="field-tip">仅可选择当前发起人所在部门</view>
+    <view class="field-tip">请从组织架构中选择发起部门</view>
   </view>
 
   <view class="form-section">

@@ -2,17 +2,22 @@ import { THEME_PRESETS } from '/util/gemba/constants';
 import { createAndLaunchPlan } from '/util/gemba/api';
 import { getCurrentUser } from '/util/user';
 import { getCorpId } from '/util/auth';
-import { request, buildQuery, getErrorMessage } from '/util/request';
+import { DINGTALK_AGENT_ID } from '/util/config';
+import { getErrorMessage } from '/util/request';
+
+function normalizeDeptList(list) {
+  return (list || [])
+    .map((d) => ({
+      dept_id: String(d.dept_id != null ? d.dept_id : d.id != null ? d.id : d.departmentId || ''),
+      dept_name: d.dept_name || d.name || d.departmentName || '',
+    }))
+    .filter((d) => d.dept_id || d.dept_name);
+}
 
 function deptsFromUser(user) {
   if (!user) return [];
   if (Array.isArray(user.departments) && user.departments.length) {
-    return user.departments
-      .map((d) => ({
-        dept_id: String(d.dept_id || d.id || ''),
-        dept_name: d.dept_name || d.name || '',
-      }))
-      .filter((d) => d.dept_id || d.dept_name);
+    return normalizeDeptList(user.departments);
   }
   if (Array.isArray(user.department_ids) && user.department_ids.length) {
     const names = user.department_names || [];
@@ -30,6 +35,19 @@ function deptsFromUser(user) {
     ];
   }
   return [];
+}
+
+/** complexChoose 公共参数（企业内部应用 appId 传 agentId） */
+function buildComplexChooseBase(title) {
+  const corpId = getCorpId() || '';
+  return {
+    title,
+    corpId: corpId || undefined,
+    appId: String(DINGTALK_AGENT_ID || ''),
+    // iOS: deptId=-1 从企业根目录；Android: startWithDepartmentId=0 从企业根目录
+    deptId: '-1',
+    startWithDepartmentId: '0',
+  };
 }
 
 Page({
@@ -53,7 +71,6 @@ Page({
     deptOptions: [],
     deptNames: [],
     deptIndex: 0,
-    deptLoading: false,
     submitting: false,
   },
   onLoad() {
@@ -83,6 +100,19 @@ Page({
       'form.department_name': selected.dept_name || '',
     });
   },
+  setSingleDepartment(dept) {
+    if (!dept || (!dept.dept_id && !dept.dept_name)) return;
+    this.applyDepartmentSelection([dept], dept.dept_id);
+  },
+  clearDepartment() {
+    this.setData({
+      deptOptions: [],
+      deptNames: [],
+      deptIndex: 0,
+      'form.department_id': '',
+      'form.department_name': '',
+    });
+  },
   resetToSelf() {
     const user = getCurrentUser();
     const localDepts = deptsFromUser(user);
@@ -92,59 +122,61 @@ Page({
       'form.initiator_name': user.name || '',
     });
     this.applyDepartmentSelection(localDepts, user.dept_id);
-    if (user.user_id) {
-      this.loadUserDepartments(user.user_id, { keepLocalFallback: true, preferredId: user.dept_id });
-    }
   },
-  loadUserDepartments(userId, { keepLocalFallback = false, preferredId = '' } = {}) {
-    if (!userId) return Promise.resolve();
-    this.setData({ deptLoading: true });
-    const corpId = getCorpId();
-    return request({
-      url: `/org/users/${encodeURIComponent(userId)}/departments${buildQuery({
-        corp_id: corpId || undefined,
-      })}`,
-    })
-      .then((list) => {
-        const depts = (Array.isArray(list) ? list : []).map((d) => ({
-          dept_id: String(d.dept_id || d.id || ''),
-          dept_name: d.dept_name || d.name || '',
-        }));
+  /**
+   * 选择发起部门：使用 dd.chooseDepartments（专用选部门组件）
+   */
+  chooseDepartment() {
+    const corpId = getCorpId() || '';
+    const picked = this.data.form.department_id
+      ? [String(this.data.form.department_id)]
+      : [];
+    dd.chooseDepartments({
+      title: '选择发起部门',
+      corpId: corpId || undefined,
+      appId: String(DINGTALK_AGENT_ID || ''),
+      multiple: false,
+      maxDepartments: 1,
+      limitTips: '只能选择1个部门',
+      pickedDepartments: picked,
+      success: (res) => {
+        const depts = normalizeDeptList((res && res.departments) || []);
         if (!depts.length) {
-          if (!keepLocalFallback) {
-            this.applyDepartmentSelection([]);
-            dd.showToast({ content: '该人员暂无可用部门' });
-          }
+          dd.showToast({ content: '请选择一个部门' });
           return;
         }
-        this.applyDepartmentSelection(depts, preferredId);
-      })
-      .catch((err) => {
-        if (!keepLocalFallback) {
-          this.applyDepartmentSelection([]);
-          dd.showToast({
-            type: 'fail',
-            content: getErrorMessage(err, '获取部门失败'),
-          });
-        }
-      })
-      .then(() => {
-        this.setData({ deptLoading: false });
-      });
+        this.setSingleDepartment(depts[0]);
+      },
+      fail: (err) => {
+        if (err && (err.errorMessage === '用户取消操作' || err.error === 11)) return;
+        dd.showToast({
+          type: 'fail',
+          content: getErrorMessage(err, '选择部门失败'),
+        });
+      },
+    });
   },
+  /** 选择发起人：仅选人 */
   chooseInitiator() {
-    dd.chooseContact({
-      title: '选择发起人',
-      chooseType: 'single',
-      includeMe: true,
+    dd.complexChoose({
+      ...buildComplexChooseBase('选择发起人'),
+      multiple: false,
+      maxUsers: 1,
+      limitTips: '只能选择1人',
+      responseUserOnly: true,
       success: (res) => {
-        const picked = (res.users && res.users[0]) || res;
+        const picked = (res.users && res.users[0]) || null;
+        if (!picked) {
+          dd.showToast({ content: '请选择一位发起人' });
+          return;
+        }
         const userId = picked.userId || picked.emplId || picked.userid || '';
         const name = picked.name || '';
         if (!userId && !name) {
           dd.showToast({ content: '未获取到人员信息' });
           return;
         }
+
         const me = getCurrentUser();
         const isSelf =
           !userId ||
@@ -160,13 +192,10 @@ Page({
           isProxyMode: true,
           'form.initiator_id': userId,
           'form.initiator_name': name,
-          'form.department_id': '',
-          'form.department_name': '',
-          deptOptions: [],
-          deptNames: [],
-          deptIndex: 0,
         });
-        this.loadUserDepartments(userId);
+        this.clearDepartment();
+        // 代他人发起后，直接打开选部门（可勾选部门）
+        this.chooseDepartment();
       },
       fail: (err) => {
         if (err && (err.errorMessage === '用户取消操作' || err.error === 11)) return;
@@ -232,10 +261,11 @@ Page({
   },
   chooseParticipants() {
     dd.complexChoose({
-      title: '选择参与人员',
-      multiple: 'true',
-      includeMe: true,
-      maxUser: 20,
+      ...buildComplexChooseBase('选择参与人员'),
+      multiple: true,
+      maxUsers: 20,
+      limitTips: '选择人数不能超过20个',
+      responseUserOnly: true,
       success: (res) => {
         const users = (res.users || []).map((u) => ({
           user_id: u.userId || u.emplId || u.name,
@@ -246,13 +276,13 @@ Page({
     });
   },
   submit() {
-    const { form, selectedThemes, participants, submitting, deptOptions } = this.data;
+    const { form, selectedThemes, participants, submitting } = this.data;
     if (submitting) return;
     if (!form.initiator_name) {
       dd.showToast({ content: '请选择发起人' });
       return;
     }
-    if (!deptOptions.length || !form.department_name) {
+    if (!form.department_name) {
       dd.showToast({ content: '请选择发起部门' });
       return;
     }
