@@ -4,6 +4,7 @@
 import { API_BASE_URL } from '/util/config';
 import { request, buildQuery } from '/util/request';
 import { uploadImages } from '/util/file';
+import { getCurrentUser } from '/util/user';
 
 // ---------- 展示层归一化（兼容现有 AXML 字段） ----------
 
@@ -51,16 +52,81 @@ function normalizePaged(data, itemMapper) {
   };
 }
 
+function collectMyIds(user) {
+  if (!user) return [];
+  return [user.user_id, user.dingtalk_userid, user.userid, user.id]
+    .filter((v) => v != null && String(v) !== '')
+    .map(String);
+}
+
+function idEquals(a, b) {
+  if (a == null || b == null || a === '' || b === '') return false;
+  return String(a) === String(b);
+}
+
+/**
+ * 是否与我相关：我发起 / 我是参与人 / 我是问题责任人
+ */
+export function isPlanRelatedToMe(plan, user) {
+  const me = user || getCurrentUser();
+  if (!plan || !me) return false;
+  const myIds = collectMyIds(me);
+  const myName = (me.name || '').trim();
+
+  if (myIds.some((id) => idEquals(plan.initiator_id, id) || idEquals(plan.created_by, id))) {
+    return true;
+  }
+  if (myName && plan.initiator_name && String(plan.initiator_name).trim() === myName) {
+    return true;
+  }
+
+  const participants = plan.participants || [];
+  for (let i = 0; i < participants.length; i += 1) {
+    const p = participants[i] || {};
+    const pid = p.user_id || p.dingtalk_userid || p.userid || p.id;
+    if (myIds.some((id) => idEquals(pid, id))) return true;
+    if (myName && p.name && String(p.name).trim() === myName) return true;
+  }
+
+  const participantIds = plan.participant_ids || [];
+  if (participantIds.some((pid) => myIds.some((id) => idEquals(pid, id)))) {
+    return true;
+  }
+
+  const issues = plan.issues || [];
+  for (let i = 0; i < issues.length; i += 1) {
+    const issue = issues[i] || {};
+    if (myIds.some((id) => idEquals(issue.owner_id, id))) return true;
+  }
+
+  return false;
+}
+
+export function filterPlansRelatedToMe(plans, user) {
+  return (plans || []).filter((p) => isPlanRelatedToMe(p, user));
+}
+
 // ---------- Plans ----------
 
 export function createPlan(payload) {
   return request({ url: '/gemba/plans', method: 'POST', data: payload }).then(normalizePlan);
 }
 
+/**
+ * 拉取计划列表。默认只返回与当前用户相关的记录（发起人/参与人/问题责任人）。
+ * 传入 related_only: false 可关闭前端过滤（一般不需要）。
+ */
 export function listPlans(params = {}) {
-  return request({ url: `/gemba/plans${buildQuery(params)}` }).then((data) =>
-    normalizePaged(data, normalizePlan)
-  );
+  const { related_only = true, ...query } = params;
+  return request({ url: `/gemba/plans${buildQuery(query)}` }).then((data) => {
+    const paged = normalizePaged(data, normalizePlan);
+    if (related_only === false) return paged;
+    const items = filterPlansRelatedToMe(paged.items);
+    return {
+      items,
+      meta: Object.assign({}, paged.meta, { total: items.length }),
+    };
+  });
 }
 
 export function getPlan(planId) {

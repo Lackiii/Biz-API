@@ -40,9 +40,9 @@ Page({
       this.setData({ recentSessions: [] });
       return;
     }
-    listPlans({ page: 1, page_size: 5 })
+    listPlans({ page: 1, page_size: 50 })
       .then((res) => {
-        this.setData({ recentSessions: res.items || [] });
+        this.setData({ recentSessions: (res.items || []).slice(0, 5) });
       })
       .catch((err) => {
         console.warn('[gemba/index] listPlans', err);
